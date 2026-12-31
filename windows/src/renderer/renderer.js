@@ -39,17 +39,16 @@ const els = {
   btnSaveNewAccount: document.getElementById('btn-save-new-account'),
   btnCancelNewAccount: document.getElementById('btn-cancel-new-account'),
   addAccountStatus: document.getElementById('add-account-status'),
-  renameRow: document.getElementById('rename-row'),
-  renameAccountName: document.getElementById('rename-account-name'),
-  btnRenameAccount: document.getElementById('btn-rename-account'),
-  btnCancelNickname: document.getElementById('btn-cancel-nickname'),
-  btnDeleteAccount: document.getElementById('btn-delete-account'),
+  sidebarStatus: document.getElementById('sidebar-status'),
 };
 
 let state = null;
 let panelForcedOpen = false;
 let localStatus = null; // { text, kind } pesan lokal, mis. hasil simpan
-let renameForAccountId = null;
+let editingAccountId = null;
+let editingDraft = '';
+let editingFocusPending = false;
+let editingSaving = false;
 
 function activeAccount() {
   if (!state) return null;
@@ -77,48 +76,78 @@ function render() {
   const active = activeAccount();
 
   // Sidebar
+  els.sidebarStatus.textContent = localStatus ? localStatus.text : '';
+  els.sidebarStatus.className = localStatus ? localStatus.kind : '';
   els.accounts.innerHTML = '';
   for (const account of state.accounts) {
     const row = document.createElement('div');
     row.className = 'account-row';
-    const button = document.createElement('button');
-    button.className = 'account' + (account.id === state.activeAccountId ? ' active' : '');
-    const badge = badgeFor(account);
     const dot = document.createElement('span');
     dot.className = 'dot';
     dot.style.background = account.color;
-    const name = document.createElement('span');
-    name.className = 'name';
-    name.textContent = account.name;
-    const badgeEl = document.createElement('span');
-    badgeEl.className = `badge ${badge.cls}`;
-    badgeEl.textContent = badge.text;
-    button.append(dot, name, badgeEl);
-    button.addEventListener('click', async () => {
-      panelForcedOpen = false;
-      localStatus = null;
-      els.proxyLine.value = '';
-      state = await window.api.selectAccount(account.id);
-      render();
-    });
+    let main;
+    if (editingAccountId === account.id) {
+      main = document.createElement('div');
+      main.className = 'account editing' + (account.id === state.activeAccountId ? ' active' : '');
+      const input = document.createElement('input');
+      input.className = 'inline-rename';
+      input.type = 'text';
+      input.maxLength = 60;
+      input.spellcheck = false;
+      input.autocomplete = 'off';
+      input.value = editingDraft;
+      input.title = 'Enter untuk simpan, Esc untuk batal';
+      input.addEventListener('input', () => { editingDraft = input.value; });
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') { event.preventDefault(); finishInlineRename(account, true); }
+        if (event.key === 'Escape') { event.preventDefault(); finishInlineRename(account, false); }
+      });
+      input.addEventListener('blur', () => {
+        if (editingAccountId === account.id && !editingSaving) finishInlineRename(account, true);
+      });
+      main.append(dot, input);
+      if (editingFocusPending) {
+        editingFocusPending = false;
+        requestAnimationFrame(() => { input.focus(); input.select(); });
+      }
+    } else {
+      main = document.createElement('button');
+      main.className = 'account' + (account.id === state.activeAccountId ? ' active' : '');
+      const badge = badgeFor(account);
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = account.name;
+      const badgeEl = document.createElement('span');
+      badgeEl.className = `badge ${badge.cls}`;
+      badgeEl.textContent = badge.text;
+      main.append(dot, name, badgeEl);
+      main.addEventListener('click', async () => {
+        panelForcedOpen = false;
+        localStatus = null;
+        els.proxyLine.value = '';
+        state = await window.api.selectAccount(account.id);
+        render();
+      });
+    }
     const editButton = document.createElement('button');
-    editButton.className = 'btn-edit-nickname-row';
-    editButton.textContent = 'Edit';
+    editButton.className = 'btn-icon btn-edit-nickname-row';
+    editButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
     editButton.title = `Edit nickname ${account.name}`;
-    editButton.addEventListener('click', async () => {
-      state = await window.api.selectAccount(account.id);
-      panelForcedOpen = true;
-      renameForAccountId = null;
+    editButton.setAttribute('aria-label', `Edit nickname ${account.name}`);
+    editButton.addEventListener('click', () => {
+      editingAccountId = account.id;
+      editingDraft = account.name;
+      editingFocusPending = true;
+      localStatus = null;
       render();
-      els.renameAccountName.focus();
-      els.renameAccountName.select();
     });
     const deleteButton = document.createElement('button');
-    deleteButton.className = 'btn-delete-account-row';
-    deleteButton.textContent = 'Hapus';
+    deleteButton.className = 'btn-icon btn-delete-account-row';
+    deleteButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
     deleteButton.title = `Hapus akun ${account.name}`;
+    deleteButton.setAttribute('aria-label', `Hapus akun ${account.name}`);
     deleteButton.addEventListener('click', () => confirmDeleteAccount(account));
-    row.append(button, editButton, deleteButton);
+    row.append(main, editButton, deleteButton);
     els.accounts.appendChild(row);
   }
 
@@ -222,12 +251,6 @@ function render() {
     els.btnTest.disabled = !active.proxyConfigured || active.test.status === 'testing';
     els.btnRemove.disabled = !active.proxyConfigured;
     els.btnOpen.disabled = !active.gateOpen || (state.budget && !state.budget.canOpenNewAccount);
-
-    els.renameRow.hidden = false;
-    if (renameForAccountId !== active.id) {
-      renameForAccountId = active.id;
-      els.renameAccountName.value = active.name;
-    }
 
     // Panel status keamanan per akun
     const sec = active.security || {};
@@ -350,46 +373,40 @@ els.btnOpen.addEventListener('click', async () => {
   render();
 });
 
+async function finishInlineRename(account, save) {
+  if (editingAccountId !== account.id || editingSaving) return;
+  const draft = editingDraft;
+  editingAccountId = null;
+  editingDraft = '';
+  if (!save || draft.trim() === account.name) { render(); return; }
+  editingSaving = true;
+  const result = await window.api.editNickname(account.id, draft);
+  editingSaving = false;
+  if (result && result.state) state = result.state;
+  localStatus = result && result.ok
+    ? { text: `Nickname diganti menjadi "${result.account.name}".`, kind: 'ok' }
+    : { text: (result && result.error) || 'Nickname tidak bisa diganti.', kind: 'fail' };
+  render();
+}
+
 async function confirmDeleteAccount(account) {
+  if (state.accounts.length <= 1) {
+    localStatus = { text: 'Akun terakhir tidak bisa dihapus.', kind: 'fail' };
+    render();
+    return;
+  }
   const sure = window.confirm(
-    `Hapus akun "${account.name}"?\n\n` +
-    'Proxy dan login akun itu akan dihapus dari aplikasi ini dan akunnya ' +
-    'tidak muncul lagi sesudah aplikasi ditutup/dibuka atau update. ' +
-    'Data akun lain tidak berubah.'
+    `Hapus akun "${account.name}"? Proxy dan login akun ini ikut terhapus.`
   );
   if (!sure) return; // Batal: tidak ada yang berubah.
   const result = await window.api.deleteAccount(account.id);
   if (result && result.state) state = result.state;
   panelForcedOpen = false;
   localStatus = result && result.ok
-    ? { text: `Akun "${account.name}" sudah dihapus. Slot proxy-nya bebas dipakai akun lain.`, kind: 'ok' }
+    ? { text: `Akun "${account.name}" sudah dihapus.`, kind: 'ok' }
     : { text: (result && result.error) || 'Akun tidak bisa dihapus.', kind: 'fail' };
   render();
 }
-
-els.btnDeleteAccount.addEventListener('click', () => {
-  const active = activeAccount();
-  if (active) confirmDeleteAccount(active);
-});
-
-els.btnRenameAccount.addEventListener('click', async () => {
-  const active = activeAccount();
-  if (!active) return;
-  const result = await window.api.editNickname(active.id, els.renameAccountName.value);
-  if (result && result.state) state = result.state;
-  renameForAccountId = null;
-  localStatus = result && result.ok
-    ? { text: `Nickname akun diganti menjadi "${result.account.name}".`, kind: 'ok' }
-    : { text: (result && result.error) || 'Nickname tidak bisa diganti.', kind: 'fail' };
-  render();
-});
-
-els.btnCancelNickname.addEventListener('click', () => {
-  const active = activeAccount();
-  if (active) els.renameAccountName.value = active.name;
-  localStatus = { text: 'Edit nickname dibatalkan. Tidak ada yang berubah.', kind: 'ok' };
-  render();
-});
 
 els.btnAddAccount.addEventListener('click', () => {
   els.addAccountForm.hidden = !els.addAccountForm.hidden;

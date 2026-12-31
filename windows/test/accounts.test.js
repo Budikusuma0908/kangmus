@@ -190,18 +190,25 @@ check('nickname bawaan+tambahan tetap sesudah restart simulasi, data lain utuh',
   assert.deepStrictEqual(clean, { 'agus-utama': 'Bos Agus' });
 });
 
-check('UI: tombol tambah, tombol hapus tiap akun, konfirmasi menyebut proxy+login, batal tidak berubah', () => {
+check('UI simpel: ikon pensil/sampah, rename inline, konfirmasi hapus singkat, tanpa panel duplikat', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'index.html'), 'utf8');
   const renderer = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer', 'renderer.js'), 'utf8');
   assert.ok(html.includes('+ Tambah akun Muse'));
-  assert.ok(html.includes('Hapus akun'));
-  assert.ok(renderer.includes("deleteButton.textContent = 'Hapus'"));
-  assert.ok(renderer.includes('Proxy dan login akun itu akan dihapus'));
+  assert.ok(!html.includes('account-manage'));
+  assert.ok(!html.includes('Edit nickname akun ini'));
+  assert.ok(!html.includes('Simpan nickname'));
+  assert.ok(renderer.includes('btn-icon btn-edit-nickname-row'));
+  assert.ok(renderer.includes('btn-icon btn-delete-account-row'));
+  assert.ok(renderer.includes('<svg'));
+  assert.ok(!renderer.includes("editButton.textContent = 'Edit'"));
+  assert.ok(!renderer.includes("deleteButton.textContent = 'Hapus'"));
+  assert.ok(renderer.includes("input.className = 'inline-rename'"));
+  assert.ok(renderer.includes("event.key === 'Enter'"));
+  assert.ok(renderer.includes("event.key === 'Escape'"));
+  assert.ok(renderer.includes("input.addEventListener('blur'"));
+  assert.ok(renderer.includes('Proxy dan login akun ini ikut terhapus.'));
+  assert.ok(renderer.includes('Akun terakhir tidak bisa dihapus.'));
   assert.ok(renderer.includes('if (!sure) return; // Batal: tidak ada yang berubah.'));
-  assert.ok(html.includes('Edit nickname akun ini'));
-  assert.ok(html.includes('Simpan nickname'));
-  assert.ok(renderer.includes('Edit nickname ${account.name}'));
-  assert.ok(renderer.includes('Edit nickname dibatalkan. Tidak ada yang berubah.'));
 });
 
 fs.rmSync(dir, { recursive: true, force: true });

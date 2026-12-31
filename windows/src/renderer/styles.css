@@ -177,36 +177,26 @@ html, body {
 #add-account-status { font-size: 13px; min-height: 18px; }
 #add-account-status.fail { color: #ef9a9a; }
 
+#sidebar-status { min-height: 16px; margin: 0; padding: 0 16px 6px; font-size: 12px; line-height: 1.35; }
+#sidebar-status.ok { color: #a5d6a7; }
+#sidebar-status.fail { color: #ef9a9a; }
 .account-row { display: flex; align-items: stretch; gap: 4px; margin-bottom: 3px; }
 .account-row .account { flex: 1; min-width: 0; margin-bottom: 0; }
-.btn-delete-account-row {
-  flex: 0 0 auto; background: transparent; color: #ef9a9a;
-  border: 1px solid #4a2b2b; border-radius: 8px; padding: 4px 7px;
-  cursor: pointer; font-size: 11px;
+.account.editing { cursor: text; }
+.inline-rename {
+  flex: 1; min-width: 0; background: #101216; color: #eceff1;
+  border: 1px solid #4da3ff; border-radius: 6px; padding: 5px 7px;
+  font-size: 14px; outline: none;
 }
-.btn-delete-account-row:hover { background: #3a1f1f; }
-
-#account-manage { margin-top: 18px; background: #171a1f; border: 1px solid #333a44; border-radius: 9px; padding: 12px 16px; }
-#account-manage h2 { font-size: 15px; margin: 0 0 8px; }
-#rename-row label { display: block; margin: 8px 0 5px; font-size: 13px; color: #cfd6dd; }
-#rename-account-name {
-  width: 100%; background: #101216; color: #eceff1; border: 1px solid #3a414c;
-  border-radius: 7px; padding: 8px 10px; font-size: 14px; margin-bottom: 8px;
+.btn-icon {
+  flex: 0 0 30px; display: grid; place-items: center; background: transparent;
+  border: 1px solid transparent; border-radius: 8px; padding: 0; cursor: pointer;
 }
-#btn-rename-account, #btn-delete-account {
-  border: none; border-radius: 7px; padding: 8px 13px; cursor: pointer;
-  font-size: 13px; font-weight: 600; color: #fff;
+.btn-icon svg {
+  width: 16px; height: 16px; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
-#btn-rename-account { background: #37404b; margin-bottom: 10px; }
-#btn-delete-account { background: #b71c1c; }
-.btn-edit-nickname-row {
-  flex: 0 0 auto; background: transparent; color: #90caf9;
-  border: 1px solid #2b3a4a; border-radius: 8px; padding: 4px 7px;
-  cursor: pointer; font-size: 11px;
-}
+.btn-edit-nickname-row { color: #90caf9; }
 .btn-edit-nickname-row:hover { background: #1d2a38; }
-#btn-cancel-nickname {
-  border: none; border-radius: 7px; padding: 8px 13px; cursor: pointer;
-  font-size: 13px; font-weight: 600; color: #fff; background: #37404b;
-  margin-bottom: 10px;
-}
+.btn-delete-account-row { color: #ef9a9a; }
+.btn-delete-account-row:hover { background: #3a1f1f; }
