@@ -45,14 +45,13 @@ html, body {
 .account.active { background: #262b33; border-color: #3a414c; }
 .account .dot { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 12px; }
 .account .name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.account .badge { font-size: 10px; padding: 2px 6px; border-radius: 8px; white-space: nowrap; }
-.badge.none { background: #3a2b2b; color: #ef9a9a; }
-.badge.untested { background: #3a3524; color: #ffe082; }
-.badge.ok { background: #22392a; color: #a5d6a7; }
-.badge.fail { background: #3a2b2b; color: #ef9a9a; }
-.badge.testing { background: #243447; color: #90caf9; }
-.badge.standby { background: #2c2f36; color: #9aa3ad; }
-.badge.blocked { background: #5a1f1f; color: #ffcdd2; font-weight: 700; }
+.proxy-status-dot {
+  width: 12px; height: 12px; border-radius: 50%; flex: 0 0 12px;
+  border: 1px solid transparent;
+}
+.proxy-status-dot.green { background: #2ecc71; }
+.proxy-status-dot.red { background: #e53935; }
+.proxy-status-dot.white { background: #ffffff; border-color: #9aa3ad; }
 
 #slots-line { font-size: 13px; font-weight: 700; color: #cfd6dd; padding: 0 16px 8px; }
 #budget-box { padding: 0 16px 12px; border-bottom: 1px solid #2a2e35; margin-bottom: 10px; }
@@ -84,7 +83,7 @@ html, body {
 #account-line { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 #account-dot { width: 18px; height: 18px; border-radius: 50%; flex: 0 0 18px; }
 #account-name { font-size: 26px; font-weight: 800; letter-spacing: 0.2px; }
-#ip-indicator { font-size: 13px; color: #a5d6a7; }
+#proxy-status-dot { width: 14px; height: 14px; flex-basis: 14px; }
 
 #nav-line { display: flex; gap: 6px; align-items: center; }
 #nav-line button {
@@ -118,7 +117,9 @@ html, body {
   border-radius: 12px;
   padding: 26px 30px;
 }
-#panel h1 { font-size: 22px; margin: 0 0 10px; }
+#panel-heading { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+#panel h1 { font-size: 22px; margin: 0; }
+#panel-status-dot { width: 14px; height: 14px; flex-basis: 14px; }
 #panel p { line-height: 1.55; }
 #panel label { display: block; margin: 16px 0 6px; font-size: 14px; color: #cfd6dd; }
 #proxy-line, #proxy-protocol {

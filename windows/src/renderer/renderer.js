@@ -4,7 +4,7 @@ const els = {
   accounts: document.getElementById('accounts'),
   accountDot: document.getElementById('account-dot'),
   accountName: document.getElementById('account-name'),
-  ipIndicator: document.getElementById('ip-indicator'),
+  proxyStatusDot: document.getElementById('proxy-status-dot'),
   address: document.getElementById('address'),
   btnBack: document.getElementById('btn-back'),
   btnForward: document.getElementById('btn-forward'),
@@ -14,6 +14,7 @@ const els = {
   content: document.getElementById('content'),
   panel: document.getElementById('panel'),
   panelTitle: document.getElementById('panel-title'),
+  panelStatusDot: document.getElementById('panel-status-dot'),
   panelReason: document.getElementById('panel-reason'),
   proxyCurrent: document.getElementById('proxy-current'),
   proxyLine: document.getElementById('proxy-line'),
@@ -55,16 +56,20 @@ function activeAccount() {
   return state.accounts.find((a) => a.id === state.activeAccountId) || null;
 }
 
-function badgeFor(account) {
-  if (!account.proxyConfigured) {
-    return account.standby
-      ? { text: 'standby', cls: 'standby' }
-      : { text: 'tanpa proxy', cls: 'none' };
-  }
-  if (account.blocked || account.test.status === 'fail') return { text: 'BLOCKED', cls: 'blocked' };
-  if (account.test.status === 'ok') return { text: 'proxy OK', cls: 'ok' };
-  if (account.test.status === 'testing') return { text: 'mengetes…', cls: 'testing' };
-  return { text: 'belum dites', cls: 'untested' };
+function makeProxyStatusDot(account) {
+  const status = window.proxyStatusFor(account);
+  const el = document.createElement('span');
+  el.className = `proxy-status-dot ${status.color}`;
+  el.title = status.label;
+  el.setAttribute('aria-label', status.label);
+  return el;
+}
+
+function paintProxyStatusDot(el, account) {
+  const status = window.proxyStatusFor(account);
+  el.className = `proxy-status-dot ${status.color}`;
+  el.title = status.label;
+  el.setAttribute('aria-label', status.label);
 }
 
 function formatMB(bytes) {
@@ -105,7 +110,7 @@ function render() {
       input.addEventListener('blur', () => {
         if (editingAccountId === account.id && !editingSaving) finishInlineRename(account, true);
       });
-      main.append(dot, input);
+      main.append(dot, input, makeProxyStatusDot(account));
       if (editingFocusPending) {
         editingFocusPending = false;
         requestAnimationFrame(() => { input.focus(); input.select(); });
@@ -113,14 +118,10 @@ function render() {
     } else {
       main = document.createElement('button');
       main.className = 'account' + (account.id === state.activeAccountId ? ' active' : '');
-      const badge = badgeFor(account);
       const name = document.createElement('span');
       name.className = 'name';
       name.textContent = account.name;
-      const badgeEl = document.createElement('span');
-      badgeEl.className = `badge ${badge.cls}`;
-      badgeEl.textContent = badge.text;
-      main.append(dot, name, badgeEl);
+      main.append(dot, name, makeProxyStatusDot(account));
       main.addEventListener('click', async () => {
         panelForcedOpen = false;
         localStatus = null;
@@ -185,16 +186,7 @@ function render() {
     els.accountDot.style.background = active.color;
     els.accountName.textContent = active.name;
     els.accountName.style.color = active.color;
-    if (active.test.status === 'ok' && active.test.ip) {
-      els.ipIndicator.textContent = `IP proxy: ${active.test.ip} (${active.test.ms} ms)`;
-    } else if (active.proxyConfigured) {
-      els.ipIndicator.textContent = `Proxy: ${active.proxyAddress} — belum lolos tes`;
-      els.ipIndicator.style.color = '#ffe082';
-    } else {
-      els.ipIndicator.textContent = 'Belum ada proxy — akun terkunci';
-      els.ipIndicator.style.color = '#ef9a9a';
-    }
-    if (active.test.status === 'ok') els.ipIndicator.style.color = '#a5d6a7';
+    paintProxyStatusDot(els.proxyStatusDot, active);
   }
 
   // Navigasi
@@ -213,33 +205,25 @@ function render() {
   window.api.setViewVisible(!showPanel);
 
   if (active && showPanel) {
+    paintProxyStatusDot(els.panelStatusDot, active);
     if (!active.proxyConfigured && active.standby) {
-      els.panelTitle.textContent = `${active.name} standby`;
+      els.panelTitle.textContent = active.name;
       els.panelReason.textContent =
-        'Slot proxy penuh (10/10), jadi akun ini standby dan tidak membuka ' +
-        'muse.ai. Hapus proxy akun lain untuk melepas satu slot, baru akun ' +
-        'ini bisa dipasang proxy sendiri.';
+        'Slot proxy penuh (10/10). Hapus proxy akun lain untuk melepas satu slot.';
     } else if (!active.proxyConfigured) {
-      els.panelTitle.textContent = `${active.name} belum bisa dibuka`;
+      els.panelTitle.textContent = active.name;
       els.panelReason.textContent =
-        'Akun ini belum punya proxy. Sesuai aturan Agus, proxy wajib per akun: ' +
-        'tempel satu baris proxy Webshare di bawah, simpan, lalu tes. ' +
-        'Selama belum lolos tes, muse.ai tidak dimuat sama sekali.';
+        'Tempel satu baris proxy Webshare di bawah, simpan, lalu tes.';
     } else if (active.blocked || active.test.status === 'fail') {
-      els.panelTitle.textContent = `${active.name} BLOCKED`;
+      els.panelTitle.textContent = active.name;
       els.panelReason.textContent =
-        'Proxy akun ini gagal atau mati, jadi akun dikunci. Aplikasi tidak ' +
-        'pindah ke internet rumah dan tidak mengganti proxy otomatis. ' +
         'Periksa proxy-nya, lalu tekan Tes Proxy lagi.';
     } else if (active.test.status !== 'ok') {
-      els.panelTitle.textContent = `${active.name} menunggu tes proxy`;
-      els.panelReason.textContent =
-        'Proxy sudah terpasang, tetapi belum lolos tes pada sesi aplikasi ini. ' +
-        'Tekan Tes Proxy. Kalau berhasil, tombol Buka akun aktif.';
+      els.panelTitle.textContent = active.name;
+      els.panelReason.textContent = 'Tekan Tes Proxy.';
     } else {
-      els.panelTitle.textContent = `Proxy ${active.name}`;
-      els.panelReason.textContent =
-        'Proxy akun ini sudah lolos tes. Agus bisa membuka akun, mengganti proxy, atau menghapusnya.';
+      els.panelTitle.textContent = active.name;
+      els.panelReason.textContent = '';
     }
 
     els.proxyCurrent.textContent = active.proxyConfigured
@@ -256,7 +240,6 @@ function render() {
     const sec = active.security || {};
     const yesNo = (value) => (value === null || value === undefined ? 'belum diperiksa' : (value ? 'ya' : 'TIDAK'));
     const items = [
-      `Status: ${active.blocked ? 'BLOCKED' : (active.standby ? 'standby (tanpa slot)' : (active.gateOpen ? 'proxy OK, siap dibuka' : 'terkunci, menunggu tes'))}`,
       `Protokol proxy: ${active.proxyConfigured ? (active.protocol === 'http' ? 'HTTP' : 'SOCKS5') : 'belum terpasang'}`,
       `Rute muse.ai (resolveProxy): ${sec.resolvedProxy || 'belum diperiksa'} — sesuai proxy: ${yesNo(sec.resolveOk)}`,
       `IP hasil tes cocok dengan IP proxy: ${yesNo(sec.ipMatches)}`,

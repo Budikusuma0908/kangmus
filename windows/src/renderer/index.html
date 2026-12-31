@@ -45,7 +45,7 @@
         <div id="account-line">
           <span id="account-dot"></span>
           <span id="account-name">—</span>
-          <span id="ip-indicator"></span>
+          <span id="proxy-status-dot" class="proxy-status-dot white" title="Belum terhubung" aria-label="Belum terhubung"></span>
         </div>
         <div id="nav-line">
           <button id="btn-back" title="Kembali">&#8592;</button>
@@ -59,7 +59,7 @@
 
       <section id="content">
         <div id="panel">
-          <h1 id="panel-title">Akun belum bisa dibuka</h1>
+          <div id="panel-heading"><span id="panel-status-dot" class="proxy-status-dot white" title="Belum terhubung" aria-label="Belum terhubung"></span><h1 id="panel-title">Akun</h1></div>
           <p id="panel-reason"></p>
 
           <div id="proxy-current"></div>
@@ -100,6 +100,7 @@
       </section>
     </main>
   </div>
+  <script src="proxy-status.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

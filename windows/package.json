@@ -12,7 +12,7 @@
   "scripts": {
     "package:win": "electron-packager . BrowserAgus --platform=win32 --arch=x64 --out=dist --overwrite --ignore=\"^/dist$\" --ignore=\"^/test$\"",
     "start": "electron .",
-    "test": "node test/accounts.test.js && node test/proxy-parse.test.js && node test/policy.test.js && node test/proxy-check.test.js && node test/updater.test.js"
+    "test": "node test/accounts.test.js && node test/proxy-parse.test.js && node test/policy.test.js && node test/proxy-check.test.js && node test/proxy-status.test.js && node test/updater.test.js"
   },
-  "version": "1.6.0"
+  "version": "1.7.0"
 }
