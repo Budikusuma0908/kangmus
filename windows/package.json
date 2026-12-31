@@ -1,0 +1,18 @@
+{
+  "author": "Agus",
+  "description": "Browser desktop Agus: satu ruang terpisah per akun Muse, proxy wajib per akun (fail-closed).",
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^45.8.3"
+  },
+  "license": "UNLICENSED",
+  "main": "src/main.js",
+  "name": "browser-agus",
+  "private": true,
+  "scripts": {
+    "package:win": "electron-packager . BrowserAgus --platform=win32 --arch=x64 --out=dist --overwrite --ignore=\"^/dist$\" --ignore=\"^/test$\"",
+    "start": "electron .",
+    "test": "node test/accounts.test.js && node test/proxy-parse.test.js && node test/policy.test.js && node test/proxy-check.test.js && node test/updater.test.js"
+  },
+  "version": "1.5.0"
+}

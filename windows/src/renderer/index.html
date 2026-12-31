@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+  <title>Browser Agus</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <div id="brand">Browser Agus</div>
+      <div id="brand-sub">Satu ruang per akun Muse.<br>Proxy wajib, fail-closed.</div>
+      <div id="slots-line">Slot proxy: 0/10</div>
+      <div id="budget-box">
+        <div id="budget-text">Kuota perkiraan: —</div>
+        <div id="budget-bar"><div id="budget-fill"></div></div>
+        <button id="btn-reset-budget" title="Reset anggaran kuota manual">Reset anggaran</button>
+      </div>
+      <div id="update-box">
+        <div id="update-text">Versi — · update…</div>
+        <button id="btn-install-update" hidden>Pasang update sekarang</button>
+      </div>
+      <div id="add-account-box">
+        <button id="btn-add-account">+ Tambah akun Muse</button>
+        <div id="add-account-form" hidden>
+          <label for="new-account-name">Nama akun Muse baru:</label>
+          <input id="new-account-name" type="text" spellcheck="false" autocomplete="off"
+                 maxlength="60" placeholder="contoh: Akun Baru Saya">
+          <label for="new-account-color">Warna penanda:</label>
+          <input id="new-account-color" type="color" value="#4da3ff">
+          <div id="add-account-buttons">
+            <button id="btn-save-new-account">Tambah akun</button>
+            <button id="btn-cancel-new-account">Batal</button>
+          </div>
+          <p id="add-account-status"></p>
+        </div>
+      </div>
+      <nav id="accounts"></nav>
+    </aside>
+
+    <main id="main">
+      <header id="topbar">
+        <div id="account-line">
+          <span id="account-dot"></span>
+          <span id="account-name">—</span>
+          <span id="ip-indicator"></span>
+        </div>
+        <div id="nav-line">
+          <button id="btn-back" title="Kembali">&#8592;</button>
+          <button id="btn-forward" title="Maju">&#8594;</button>
+          <button id="btn-reload" title="Muat ulang">&#8635;</button>
+          <button id="btn-home" title="muse.ai">muse.ai</button>
+          <input id="address" type="text" spellcheck="false" placeholder="https://muse.ai">
+          <button id="btn-proxy" title="Pengaturan proxy akun ini">Proxy</button>
+        </div>
+      </header>
+
+      <section id="content">
+        <div id="panel">
+          <h1 id="panel-title">Akun belum bisa dibuka</h1>
+          <p id="panel-reason"></p>
+
+          <div id="proxy-current"></div>
+
+          <label for="proxy-line">Tempel satu baris proxy dari Webshare (format ip:port:username:password):</label>
+          <input id="proxy-line" type="password" spellcheck="false" autocomplete="off"
+                 placeholder="contoh: 123.45.67.89:5803:username:password">
+
+          <label for="proxy-protocol">Protokol:</label>
+          <select id="proxy-protocol">
+            <option value="http" selected>HTTP (utama, terbukti jalan)</option>
+            <option value="socks5">SOCKS5 (autentikasi username/password mungkin tidak didukung Chromium)</option>
+          </select>
+
+          <div id="panel-buttons">
+            <button id="btn-save-proxy">Simpan proxy</button>
+            <button id="btn-test-proxy">Tes Proxy</button>
+            <button id="btn-remove-proxy">Hapus proxy</button>
+            <button id="btn-open-account">Buka akun</button>
+            <button id="btn-close-panel">Tutup panel</button>
+          </div>
+
+          <p id="panel-status"></p>
+
+          <div id="account-manage">
+            <h2>Kelola akun ini</h2>
+            <div id="rename-row">
+              <label for="rename-account-name">Edit nickname akun ini:</label>
+              <input id="rename-account-name" type="text" spellcheck="false" autocomplete="off" maxlength="60">
+              <button id="btn-rename-account">Simpan nickname</button>
+              <button id="btn-cancel-nickname">Batal</button>
+            </div>
+            <button id="btn-delete-account">Hapus akun</button>
+            <p class="note">Menghapus akun akan menghapus proxy dan login akun itu dari aplikasi ini. Data akun lain tidak berubah. Akun terakhir tidak bisa dihapus.</p>
+          </div>
+
+          <div id="security-panel">
+            <h2>Status keamanan akun ini</h2>
+            <ul id="security-list"></ul>
+          </div>
+
+          <p class="note">
+            Aturan fail-closed: tanpa proxy yang lolos tes, muse.ai tidak dimuat sama sekali.
+            Kalau proxy mati di tengah jalan, akun berhenti — tidak diam-diam pindah ke internet rumah.
+            Username dan password proxy disimpan terenkripsi di PC ini dan tidak ditampilkan lagi.
+          </p>
+          <p class="note" id="config-note"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>
