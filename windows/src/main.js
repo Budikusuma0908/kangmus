@@ -9,6 +9,7 @@ const { loadIpCheckPage } = require('./ip-check-window');
 const { spawn } = require('child_process');
 const updater = require('./updater');
 const accountsModule = require('./accounts');
+const { allowPermissionRequest, allowPermissionCheck } = require('./permissions');
 const {
   MAX_PROXY_SLOTS,
   validateProxyAssignment,
@@ -136,13 +137,17 @@ function sessionFor(accountId) {
   const ses = session.fromPartition(partitionFor(accountId));
   if (!hardenedSessions.has(ses)) {
     hardenedSessions.add(ses);
-    // Tolak semua permission request (kamera, mikrofon, lokasi,
-    // notifikasi, dll): muse.ai tidak membutuhkannya untuk pemakaian ini.
-    ses.setPermissionRequestHandler((webContents, permission, callback) => {
-      callback(false);
+    // Mikrofon (audio saja) hanya untuk muse.ai agar voice bisa dipakai.
+    // Kamera, lokasi, notifikasi, berbagi layar, dan situs lain ditolak.
+    ses.setPermissionRequestHandler((webContents, permission, callback, details) => {
+      callback(allowPermissionRequest(permission, details));
     });
     if (typeof ses.setPermissionCheckHandler === 'function') {
-      ses.setPermissionCheckHandler(() => false);
+      ses.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) =>
+        allowPermissionCheck(permission, requestingOrigin, details));
+    }
+    if (typeof ses.setDisplayMediaRequestHandler === 'function') {
+      ses.setDisplayMediaRequestHandler((request, callback) => callback({}));
     }
     // Perkiraan bandwidth: jumlahkan Content-Length respons yang lewat
     // session akun ini. Ini PERKIRAAN aplikasi, bukan angka resmi Webshare

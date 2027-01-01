@@ -244,7 +244,7 @@ function render() {
       `Rute muse.ai (resolveProxy): ${sec.resolvedProxy || 'belum diperiksa'} — sesuai proxy: ${yesNo(sec.resolveOk)}`,
       `IP hasil tes cocok dengan IP proxy: ${yesNo(sec.ipMatches)}`,
       'WebRTC dibatasi: UDP langsung dilarang, hanya lewat proxy',
-      'Permission kamera/mikrofon/lokasi/notifikasi: ditolak otomatis',
+      'Mikrofon hanya untuk voice muse.ai; kamera/lokasi/notifikasi ditolak otomatis',
     ];
     els.securityList.innerHTML = '';
     for (const text of items) {
