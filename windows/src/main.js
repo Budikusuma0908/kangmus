@@ -2,7 +2,7 @@
 
 const path = require('path');
 const fs = require('fs');
-const { app, BrowserWindow, WebContentsView, session, safeStorage, ipcMain } = require('electron');
+const { app, BrowserWindow, WebContentsView, session, safeStorage, ipcMain, Menu, clipboard } = require('electron');
 const { parseProxyLine, maskProxy } = require('./proxy-parse');
 const { parseIpResponse, sanitizeErrorMessage } = require('./proxy-check');
 const { loadIpCheckPage } = require('./ip-check-window');
@@ -10,6 +10,11 @@ const { spawn } = require('child_process');
 const updater = require('./updater');
 const accountsModule = require('./accounts');
 const { allowPermissionRequest, allowPermissionCheck } = require('./permissions');
+const {
+  attachEditShortcuts,
+  buildApplicationMenuTemplate,
+  attachContextMenu,
+} = require('./edit-menu');
 const {
   MAX_PROXY_SLOTS,
   validateProxyAssignment,
@@ -137,7 +142,8 @@ function sessionFor(accountId) {
   const ses = session.fromPartition(partitionFor(accountId));
   if (!hardenedSessions.has(ses)) {
     hardenedSessions.add(ses);
-    // Mikrofon (audio saja) hanya untuk muse.ai agar voice bisa dipakai.
+    // Mikrofon (audio saja) + clipboard hanya untuk muse.ai agar voice
+    // dan salin teks bisa dipakai.
     // Kamera, lokasi, notifikasi, berbagi layar, dan situs lain ditolak.
     ses.setPermissionRequestHandler((webContents, permission, callback, details) => {
       callback(allowPermissionRequest(permission, details));
@@ -529,6 +535,10 @@ function openAccountView(accountId) {
   activeView = view;
   mainWindow.contentView.addChildView(view);
   layoutView();
+  // Copy-paste di halaman akun: Ctrl+C/V/X/A/Z/Y + klik kanan
+  // Salin/Tempel/Potong/Pilih semua (v1.9.0).
+  attachEditShortcuts(view.webContents);
+  attachContextMenu(view.webContents, Menu, clipboard);
 
   view.webContents.setWindowOpenHandler(({ url }) => {
     // Tautan jendela baru dimuat di ruang akun yang sama.
@@ -1077,6 +1087,9 @@ function createWindow() {
     minHeight: 620,
     title: 'Browser Agus',
     backgroundColor: '#17191d',
+    // Menu Edit tersembunyi (buka dengan Alt) agar tampilan tidak berubah;
+    // accelerator copy-paste tetap bekerja.
+    autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -1084,6 +1097,9 @@ function createWindow() {
       sandbox: true,
     },
   });
+  // Copy-paste di kolom isian sidebar (proxy, nickname, tambah akun).
+  attachEditShortcuts(mainWindow.webContents);
+  attachContextMenu(mainWindow.webContents, Menu, clipboard);
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   mainWindow.on('closed', () => {
     destroyActiveView();
@@ -1120,6 +1136,8 @@ app.whenReady().then(async () => {
     await applyProxy(account.id);
   }
   restorePendingUpdate();
+  // Menu Edit standar (undo/redo/cut/copy/paste/selectAll + accelerator).
+  Menu.setApplicationMenu(Menu.buildFromTemplate(buildApplicationMenuTemplate()));
   createWindow();
   // Periksa update sesudah jendela tampil, lalu tiap 6 jam. Unduhan di
   // latar tidak mengganggu browsing/proxy.

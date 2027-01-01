@@ -59,4 +59,30 @@ check('details kosong/tidak dikenal ditolak', () => {
   assert.strictEqual(allowPermissionCheck('media', 'https://muse.ai', {}), false);
 });
 
+check('clipboard muse.ai diizinkan (salin teks tidak lagi failed to copy)', () => {
+  for (const permission of ['clipboard-read', 'clipboard-sanitized-write']) {
+    assert.strictEqual(allowPermissionRequest(permission, {
+      requestingUrl: 'https://muse.ai/chat',
+    }), true, permission);
+    assert.strictEqual(allowPermissionCheck(permission, 'https://muse.ai', {}), true, permission);
+    assert.strictEqual(allowPermissionCheck(permission, 'https://muse.ai', null), true, permission);
+  }
+});
+
+check('clipboard situs lain ditolak, termasuk subdomain dan http', () => {
+  for (const url of [
+    'https://example.com/',
+    'https://www.muse.ai/',
+    'http://muse.ai/',
+    'https://muse.ai.evil.com/',
+  ]) {
+    for (const permission of ['clipboard-read', 'clipboard-sanitized-write']) {
+      assert.strictEqual(allowPermissionRequest(permission, { requestingUrl: url }), false, `${permission} ${url}`);
+      assert.strictEqual(allowPermissionCheck(permission, url, {}), false, `${permission} ${url}`);
+    }
+  }
+  assert.strictEqual(allowPermissionRequest('clipboard-sanitized-write', null), false);
+  assert.strictEqual(allowPermissionRequest('clipboard-read', {}), false);
+});
+
 console.log(`\n${passed} uji permissions lolos.`);
